@@ -54,7 +54,7 @@ pub const ALLUNO_VDD_HDR_HDR10_PLUS: u32 = 2;
 pub const ALLUNO_VDD_VERSION_MAJOR: u32 = 1;
 pub const ALLUNO_VDD_VERSION_MINOR: u32 = 0;
 pub const ALLUNO_VDD_VERSION_PATCH: u32 = 1;
-pub const ALLUNO_VDD_VERSION_BUILD: u32 = 2;
+pub const ALLUNO_VDD_VERSION_BUILD: u32 = 3;
 
 // IOCTL codes: CTL_CODE(FILE_DEVICE_UNKNOWN=0x22, function, METHOD_BUFFERED=0, FILE_ANY_ACCESS=0)
 #[allow(clippy::identity_op)]
