@@ -54,7 +54,7 @@ pub const ALLUNO_VDD_HDR_HDR10_PLUS: u32 = 2;
 pub const ALLUNO_VDD_VERSION_MAJOR: u32 = 1;
 pub const ALLUNO_VDD_VERSION_MINOR: u32 = 0;
 pub const ALLUNO_VDD_VERSION_PATCH: u32 = 1;
-pub const ALLUNO_VDD_VERSION_BUILD: u32 = 2;
+pub const ALLUNO_VDD_VERSION_BUILD: u32 = 3;
 
 // IOCTL codes: CTL_CODE(FILE_DEVICE_UNKNOWN=0x22, function, METHOD_BUFFERED=0, FILE_ANY_ACCESS=0)
 #[allow(clippy::identity_op)]
@@ -553,10 +553,9 @@ impl AllunoVdd {
     /// List all active virtual displays.
     pub fn list_displays(&self) -> Result<Vec<DisplayInfo>> {
         let raw: RawListResult = self.ioctl_out(IOCTL_ALLUNO_VDD_LIST_DISPLAYS)?;
-        let count = raw.count as usize;
+        let count = (raw.count as usize).min(ALLUNO_VDD_MAX_DISPLAYS);
         let mut displays = Vec::with_capacity(count);
-        for i in 0..count.min(ALLUNO_VDD_MAX_DISPLAYS) {
-            let d = &raw.displays[i];
+        for d in &raw.displays[..count] {
             displays.push(DisplayInfo {
                 monitor_guid: d.monitor_guid,
                 width: d.width,
