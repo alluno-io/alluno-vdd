@@ -3,6 +3,7 @@ using System.Reflection;
 using System.IO;
 using System.Diagnostics;
 using System.Security.Principal;
+using Microsoft.Win32;
 
 namespace AllunoVDDInstaller
 {
@@ -122,10 +123,16 @@ namespace AllunoVDDInstaller
             Console.WriteLine("  Removing driver packages...");
             RemoveDriverPackages();
 
-            // Remove certificate
-            Console.WriteLine("  Removing certificate...");
-            RunCmd("certutil", "-delstore Root \"Alluno\"");
-            RunCmd("certutil", "-delstore TrustedPublisher \"Alluno\"");
+            if (InputDriversInstalled())
+            {
+                Console.WriteLine("  Keeping the certificate: the Alluno input drivers use it.");
+            }
+            else
+            {
+                Console.WriteLine("  Removing certificate...");
+                RunCmd("certutil", "-delstore Root \"Alluno\"");
+                RunCmd("certutil", "-delstore TrustedPublisher \"Alluno\"");
+            }
 
             Console.WriteLine("\nUninstall complete!");
         }
@@ -161,6 +168,19 @@ namespace AllunoVDDInstaller
                 }
             }
             catch (Exception) { }
+        }
+
+        static bool InputDriversInstalled()
+        {
+            foreach (string service in new[] { "AllunoVHID", "KeyboardAllunoInput", "MouseAllunoInput" })
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + service))
+                {
+                    if (key != null)
+                        return true;
+                }
+            }
+            return false;
         }
 
         static int RunCmd(string exe, string args)
